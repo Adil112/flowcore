@@ -4,6 +4,8 @@ namespace App\Modules\Orders\Actions;
 
 use App\Modules\Orders\Enums\OrderStatus;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Payments\Enums\PaymentStatus;
+use App\Modules\Payments\Models\Payment;
 use Illuminate\Support\Facades\DB;
 
 class PayOrderAction
@@ -16,10 +18,14 @@ class PayOrderAction
                 throw new \DomainException('Order cannot be paid in current state');
             }
 
-            //пока имитация успешной оплаты, потом надо будет добавить провайдер оплаты
+            $payment = Payment::create([
+                'order_id' => $order->id,
+                'status' => PaymentStatus::Pending,
+                'amount' => $order->total_amount,
+                'provider' => 'fake',
+            ]);
 
-            $order->pay();
-            return $order->fresh(['items']);
+            return $order->fresh(['items', 'payments']);
         });
     }
 }

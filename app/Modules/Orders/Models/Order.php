@@ -3,6 +3,7 @@
 namespace App\Modules\Orders\Models;
 
 use App\Modules\Orders\Enums\OrderStatus;
+use App\Modules\Payments\Models\Payment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -43,6 +44,11 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     public function submit(): void
     {
         $this->transitionTo(OrderStatus::PendingPayment);
@@ -51,11 +57,6 @@ class Order extends Model
     public function cancel(): void
     {
         $this->transitionTo(OrderStatus::Cancelled);
-    }
-
-    public function pay(): void
-    {
-        $this->transitionTo(OrderStatus::Paid);
     }
 
     public function canTransitionTo(OrderStatus $target): bool
